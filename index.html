@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS-TRACE // Tonmoy — Cybersecurity Architect & Threat Telemetry</title>
+  <meta name="description" content="Futuristic open-source cybersecurity project showcase by Tonmoy. Live browser telemetry tracker, 3D threat radar, interactive security terminal, cipher & IOC lab." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient grid & scanline overlay -->
+  <div class="hud-grid-bg" aria-hidden="true"></div>
+  <div class="hud-scanlines" aria-hidden="true"></div>
+  <canvas id="matrixCanvas" class="matrix-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
+
+  <!-- Top Telemetry Bar / Navigation -->
+  <header class="hud-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-mark">
+        <span class="brand-pulse"></span>
+        <span class="brand-title">AEGIS<span class="accent">//</span>TRACE</span>
+        <span class="brand-badge">v4.2</span>
+      </a>
+
+      <nav class="hud-nav" aria-label="Primary Navigation">
+        <a href="#project" class="nav-link">01.PROJECT</a>
+        <a href="#tracker" class="nav-link">02.TELEMETRY</a>
+        <a href="#cyber-toys" class="nav-link">03.CYBER_LAB</a>
+        <a href="#terminal-section" class="nav-link">04.TERMINAL</a>
+        <a href="#author" class="nav-link">05.TONMOY</a>
+        <a href="#contact" class="nav-link">06.CONTACT</a>
+      </nav>
+
+      <div class="hud-controls">
+        <div class="mode-switcher" role="group" aria-label="Operational HUD Mode">
+          <button class="mode-btn active" data-set-mode="blue" title="Blue Team Sentinel Mode">BLUE</button>
+          <button class="mode-btn" data-set-mode="red" title="Red Team Adversary Mode">RED</button>
+          <button class="mode-btn" data-set-mode="ghost" title="Ghost Stealth Mode">GHOST</button>
+        </div>
+        <button id="audioToggle" class="hud-icon-btn" title="Toggle Tactical WebAudio FX" aria-pressed="false">
+          <span class="audio-dot"></span>
+          <span class="btn-label">SFX: OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live micro-telemetry strip -->
+    <div class="telemetry-strip">
+      <div class="strip-item"><span class="strip-k">OPERATOR:</span> <span class="strip-v">TONMOY // SEC-ENG</span></div>
+      <div class="strip-item"><span class="strip-k">POSTURE:</span> <span class="strip-v" id="postureStatus">SENTINEL_DEFENSE</span></div>
+      <div class="strip-item"><span class="strip-k">UTC_SYNC:</span> <span class="strip-v" id="utcClock">--:--:-- UTC</span></div>
+      <div class="strip-item"><span class="strip-k">CURSOR_VEC:</span> <span class="strip-v" id="miniCursorVec">0000, 0000</span></div>
+      <div class="strip-item"><span class="strip-k">SESSION_FP:</span> <span class="strip-v" id="miniFingerprint">COMPUTING...</span></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION WITH 3D THREAT GLOBE -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow-tag">
+            <span class="tag-dot"></span>
+            OPEN-SOURCE GITHUB FLAGSHIP // CYBER TELEMETRY &amp; RECON
+          </div>
+          <h1 class="hero-title">
+            Autonomous Threat <br />
+            <span class="gradient-text">Telemetry &amp; Recon</span> <br />
+            Engineered by Tonmoy
+          </h1>
+          <p class="hero-subtitle">
+            <strong>AEGIS-TRACE</strong> is a zero-bloat cybersecurity toolkit for real-time endpoint fingerprinting,
+            network surface mapping, IOC defanging, and behavioral telemetry analysis. Built for defenders,
+            red-teamers, and threat researchers.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#cyber-toys" class="btn-primary">
+              <span>LAUNCH CYBER TOYS</span>
+              <span class="btn-arrow">→</span>
+            </a>
+            <a href="#tracker" class="btn-secondary">
+              <span>INSPECT LIVE TRACKER</span>
+            </a>
+            <a href="#contact" class="btn-ghost">
+              <span>tonmoy10@protonmail.com</span>
+            </a>
+          </div>
+
+          <div class="cli-install-bar">
+            <span class="cli-prompt">$</span>
+            <code id="installCmd">git clone https://github.com/tonmoy-sec/aegis-trace.git &amp;&amp; cd aegis-trace</code>
+            <button class="copy-mini-btn" data-copy-target="installCmd" title="Copy command">COPY</button>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <div class="metric-val" id="liveVectorsCount">18</div>
+              <div class="metric-lbl">LIVE TELEMETRY VECTORS</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">&lt; 1.2ms</div>
+              <div class="metric-lbl">LOCAL HASH PIPELINE</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">ZERO</div>
+              <div class="metric-lbl">EXTERNAL TRACKING</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Wireframe Threat Globe & Packet Tracker -->
+        <div class="globe-panel hud-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="status-led pulse"></span>
+              ORBITAL PACKET &amp; THREAT RADAR
+            </div>
+            <div class="panel-actions">
+              <button id="traceIngressBtn" class="mini-action-btn" title="Query your public IP ingress telemetry">TRACE MY INGRESS</button>
+              <button id="injectPulseBtn" class="mini-action-btn" title="Simulate threat packet burst">PULSE</button>
+            </div>
+          </div>
+
+          <div class="globe-canvas-wrap">
+            <canvas id="threatGlobe" width="540" height="440"></canvas>
+            <div class="globe-overlay-tl">
+              <div>DRAG TO ROTATE ORBIT</div>
+              <div id="globeCoords">LAT: 23.81°N | LON: 90.41°E</div>
+            </div>
+            <div class="globe-overlay-br" id="ingressBox">
+              <div class="ingress-title">INGRESS NODE</div>
+              <div id="ingressSummary">Click "TRACE MY INGRESS" for live Geo/ASN</div>
+            </div>
+          </div>
+
+          <div class="globe-feed" id="packetFeed" aria-live="polite">
+            <div class="feed-line"><span class="ts">[BOOT]</span> Orbital telemetry canvas initialized. Listening for simulated &amp; local packets...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. GITHUB PROJECT ARCHITECTURE -->
+    <section id="project" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">01 // GITHUB PROJECT SHOWCASE</span>
+          <h2 class="section-title">AEGIS-TRACE Modular Architecture</h2>
+          <p class="section-desc">
+            Designed with clean UNIX philosophy: composable reconnaissance modules, deterministic cryptography,
+            and transparent client-side telemetry auditing.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <article class="hud-panel feature-card">
+            <div class="card-top">
+              <span class="module-id">MOD_01 // FINGERPRINT</span>
+              <span class="module-status">ACTIVE</span>
+            </div>
+            <h3>Entropy &amp; Hardware Fingerprinting</h3>
+            <p>
+              Extracts WebGL shader signatures, canvas rendering hashes, screen geometry, CPU concurrency,
+              and timing drift to measure browser uniqueness in real time.
+            </p>
+            <ul class="spec-list">
+              <li>SHA-256 SubtleCrypto digest</li>
+              <li>Canvas + Audio + WebGL probes</li>
+              <li>Exposure surface scoring (0-100)</li>
+            </ul>
+          </article>
+
+          <article class="hud-panel feature-card">
+            <div class="card-top">
+              <span class="module-id">MOD_02 // RECON_SCAN</span>
+              <span class="module-status">SANDBOXED</span>
+            </div>
+            <h3>Attack-Surface &amp; Port Telemetry</h3>
+            <p>
+              Simulates tactical port enumeration, TLS cipher suite auditing, and service banner inspection
+              with CVE risk tagging inside a safe interactive sandbox.
+            </p>
+            <ul class="spec-list">
+              <li>TCP/UDP profile visualization</li>
+              <li>TLS 1.3 &amp; HSTS posture check</li>
+              <li>CVSS-weighted surface report</li>
+            </ul>
+          </article>
+
+          <article class="hud-panel feature-card">
+            <div class="card-top">
+              <span class="module-id">MOD_03 // CRYPTO_FORGE</span>
+              <span class="module-status">CLIENT-SIDE</span>
+            </div>
+            <h3>JWT, Hash &amp; IOC Defang Suite</h3>
+            <p>
+              Instant cryptographic hashing, JWT claim anatomy decoding, password crack-time modeling,
+              and automated threat-intel IOC extraction &amp; defanging.
+            </p>
+            <ul class="spec-list">
+              <li>Zero server upload — 100% local</li>
+              <li>RFC-compliant JWT inspector</li>
+              <li>Auto-defang URLs, IPs &amp; hashes</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- GitHub Repo Card -->
+        <div class="hud-panel repo-banner">
+          <div class="repo-info">
+            <div class="repo-path">
+              <svg class="gh-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12.5C24 5.87 18.627.5 12 .5z"/>
+              </svg>
+              <span>tonmoy-sec / <strong>aegis-trace</strong></span>
+              <span class="repo-tag">MIT LICENSE</span>
+              <span class="repo-tag">ZERO-DEPS</span>
+            </div>
+            <p>Full source available for audit, fork, and GitHub Pages deployment. Interactive toys below run directly on your live browser engine.</p>
+          </div>
+          <div class="repo-stats">
+            <div class="stat-pill"><span class="stat-k">LANG</span> <span class="stat-v">HTML5 / ES6 / WebCrypto</span></div>
+            <div class="stat-pill"><span class="stat-k">RUNTIME</span> <span class="stat-v">100% Client Sandbox</span></div>
+            <a href="#terminal-section" class="btn-secondary">RUN IN TERMINAL</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. LIVE VISITOR TELEMETRY & TRACKING DEMONSTRATOR -->
+    <section id="tracker" class="section">
+      <div class="container">
+        <div class="section-head head-row">
+          <div>
+            <span class="section-num">02 // LIVE SELF-RECON TRACKER</span>
+            <h2 class="section-title">Real-Time Visitor Footprint &amp; Behavioral Telemetry</h2>
+            <p class="section-desc">
+              See exactly what modern websites can fingerprint and track about your session in real time — computed locally in your browser with zero data leaving your device.
+            </p>
+          </div>
+          <div class="tracker-controls">
+            <button id="stealthSimBtn" class="btn-secondary" aria-pressed="false">
+              <span class="shield-icon">◈</span> PRIVACY SHIELD SIM: <strong id="stealthStateLabel">OFF</strong>
+            </button>
+            <button id="exportTelemetryBtn" class="btn-ghost">EXPORT JSON REPORT</button>
+          </div>
+        </div>
+
+        <div class="tracker-grid">
+          <!-- Left: Exposure Score + Behavioral Tracker -->
+          <div class="hud-panel tracker-score-card">
+            <div class="panel-header">
+              <span class="panel-title"><span class="status-led pulse"></span> EXPOSURE &amp; BEHAVIORAL MONITOR</span>
+              <span class="mono-dim" id="sessionTimer">00:00s</span>
+            </div>
+
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="ring-bg" cx="70" cy="70" r="58" />
+                <circle class="ring-fill" id="exposureRing" cx="70" cy="70" r="58" />
+              </svg>
+              <div class="score-center">
+                <div class="score-num" id="exposureScore">--</div>
+                <div class="score-label">EXPOSURE</div>
+              </div>
+            </div>
+
+            <div class="behavior-metrics">
+              <div class="b-row">
+                <span>Cursor Velocity</span>
+                <span class="mono-val" id="cursorVelocity">0 px/s</span>
+              </div>
+              <div class="b-row">
+                <span>Pointer Coords</span>
+                <span class="mono-val" id="cursorCoords">0, 0</span>
+              </div>
+              <div class="b-row">
+                <span>Clicks / Keystrokes</span>
+                <span class="mono-val" id="interactionCounts">0 / 0</span>
+              </div>
+              <div class="b-row">
+                <span>Scroll Depth</span>
+                <span class="mono-val" id="scrollDepth">0%</span>
+              </div>
+              <div class="b-row">
+                <span>Canvas SHA-256</span>
+                <span class="mono-val truncate" id="canvasHash">computing...</span>
+              </div>
+            </div>
+
+            <!-- Live mini pointer heatmap pad -->
+            <div class="heatmap-box">
+              <div class="heatmap-header">
+                <span>LIVE MOTION TRACE PAD</span>
+                <button id="clearTraceBtn" class="mini-action-btn">CLEAR</button>
+              </div>
+              <canvas id="motionTraceCanvas" width="320" height="110"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Live Environment Fingerprint Matrix -->
+          <div class="hud-panel tracker-matrix-card">
+            <div class="panel-header">
+              <span class="panel-title"><span class="status-led"></span> EXTRACTED HARDWARE &amp; BROWSER TELEMETRY</span>
+              <span class="mono-dim" id="fpStatusBadge">LIVE PROBE</span>
+            </div>
+            <div class="telemetry-table" id="telemetryTable">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. CYBER SECURITY TOYS WORKBENCH -->
+    <section id="cyber-toys" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">03 // INTERACTIVE CYBER TOYS</span>
+          <h2 class="section-title">Tactical Security &amp; Recon Workbench</h2>
+          <p class="section-desc">
+            Hands-on utilities built into the interface: run simulated target scans, forge hashes &amp; decode JWTs,
+            stress-test password entropy, and extract/defang threat IOCs.
+          </p>
+        </div>
+
+        <div class="hud-panel workbench">
+          <div class="workbench-tabs" role="tablist" aria-label="Cyber Security Toys">
+            <button class="wb-tab active" role="tab" aria-selected="true" data-tab="scanner">01 // RECON SCANNER</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="crypto">02 // HASH &amp; JWT INSPECTOR</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="entropy">03 // ENTROPY BREAKER</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="ioc">04 // IOC DEFANGER</button>
+          </div>
+
+          <!-- TAB 1: RECON SCANNER -->
+          <div class="wb-pane active" id="pane-scanner" role="tabpanel">
+            <div class="toy-toolbar">
+              <div class="input-group">
+                <label for="scanTargetInput" class="sr-only">Target Hostname</label>
+                <span class="input-prefix">TARGET://</span>
+                <input id="scanTargetInput" type="text" value="edge-gw.sentinel.local" placeholder="Enter hostname or IP (e.g. api.zero-trust.io)" />
+              </div>
+              <select id="scanProfileSelect" aria-label="Scan Profile">
+                <option value="stealth">SYN Stealth Recon</option>
+                <option value="full">Full Service + TLS Audit</option>
+                <option value="vuln">CVE Surface Probe</option>
+              </select>
+              <button id="runScanBtn" class="btn-primary">EXECUTE SCAN</button>
+            </div>
+            <div class="preset-chips">
+              <span>Presets:</span>
+              <button class="chip-btn" data-target="edge-gw.sentinel.local">edge-gw.sentinel.local</button>
+              <button class="chip-btn" data-target="auth.zero-trust.io">auth.zero-trust.io</button>
+              <button class="chip-btn" data-target="k8s-ctrl.internal">k8s-ctrl.internal</button>
+            </div>
+            <div class="scan-output-grid">
+              <div class="scan-log-box" id="scanLogBox">
+                <div class="dim-msg">Ready. Select a sandboxed target and click EXECUTE SCAN to simulate tactical port &amp; TLS telemetry.</div>
+              </div>
+              <div class="scan-summary-box" id="scanSummaryBox">
+                <div class="summary-stat"><span>POSTURE GRADE</span><strong id="scanGrade">--</strong></div>
+                <div class="summary-stat"><span>OPEN PORTS</span><strong id="scanOpenCount">--</strong></div>
+                <div class="summary-stat"><span>TLS VERSION</span><strong id="scanTls">--</strong></div>
+                <div class="summary-stat"><span>RISK FLAGS</span><strong id="scanRiskCount">--</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: HASH, ENCODE & JWT INSPECTOR -->
+          <div class="wb-pane" id="pane-crypto" role="tabpanel">
+            <div class="crypto-split">
+              <div class="crypto-col">
+                <div class="subpanel-title">LIVE WEBCRYPTO HASHER &amp; CODEC</div>
+                <textarea id="cryptoInput" rows="4" placeholder="Enter plaintext, payload, or Base64 string...">AEGIS-TRACE::TONMOY_SECURITY_AUDIT_2026</textarea>
+                <div class="codec-actions">
+                  <button class="mini-action-btn" id="b64EncodeBtn">BASE64 ENCODE</button>
+                  <button class="mini-action-btn" id="b64DecodeBtn">BASE64 DECODE</button>
+                  <button class="mini-action-btn" id="hexEncodeBtn">HEX ENCODE</button>
+                  <button class="mini-action-btn" id="urlEncodeBtn">URL ENCODE</button>
+                </div>
+                <div class="hash-results">
+                  <div class="hash-row">
+                    <span>SHA-256</span>
+                    <code id="hash256">--</code>
+                    <button class="copy-mini-btn" data-copy-target="hash256">COPY</button>
+                  </div>
+                  <div class="hash-row">
+                    <span>SHA-384</span>
+                    <code id="hash384">--</code>
+                    <button class="copy-mini-btn" data-copy-target="hash384">COPY</button>
+                  </div>
+                  <div class="hash-row">
+                    <span>SHA-512</span>
+                    <code id="hash512">--</code>
+                    <button class="copy-mini-btn" data-copy-target="hash512">COPY</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="crypto-col">
+                <div class="subpanel-title">
+                  <span>JWT TOKEN ANATOMY DECODER</span>
+                  <button class="mini-action-btn" id="loadSampleJwtBtn">LOAD SAMPLE JWT</button>
+                </div>
+                <textarea id="jwtInput" rows="3" placeholder="Paste any header.payload.signature JWT here..."></textarea>
+                <div class="jwt-decoded" id="jwtDecoded">
+                  <div class="jwt-part">
+                    <span class="jwt-tag header">HEADER</span>
+                    <pre id="jwtHeaderOut">{}</pre>
+                  </div>
+                  <div class="jwt-part">
+                    <span class="jwt-tag payload">PAYLOAD</span>
+                    <pre id="jwtPayloadOut">{}</pre>
+                  </div>
+                  <div class="jwt-meta" id="jwtMetaOut">Waiting for valid 3-part JWT...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PASSWORD ENTROPY BREAKER -->
+          <div class="wb-pane" id="pane-entropy" role="tabpanel">
+            <div class="entropy-wrap">
+              <div class="input-group">
+                <span class="input-prefix">SECRET://</span>
+                <input id="passwordTestInput" type="text" value="Aegis#Tr4ce!2026_ZeroTrust" placeholder="Type a password or passphrase to measure entropy..." />
+                <button id="genPassBtn" class="btn-secondary">GENERATE STRONG</button>
+              </div>
+
+              <div class="entropy-meter-bar">
+                <div class="entropy-fill" id="entropyFill"></div>
+              </div>
+
+              <div class="entropy-stats-grid">
+                <div class="e-stat">
+                  <span class="e-k">SHANNON ENTROPY</span>
+                  <strong class="e-v" id="entropyBits">0 bits</strong>
+                </div>
+                <div class="e-stat">
+                  <span class="e-k">CHARSET SPACE</span>
+                  <strong class="e-v" id="charsetSpace">0</strong>
+                </div>
+                <div class="e-stat">
+                  <span class="e-k">CLASSIFICATION</span>
+                  <strong class="e-v" id="strengthVerdict">--</strong>
+                </div>
+                <div class="e-stat">
+                  <span class="e-k">8x RTX-4090 CRACK EST.</span>
+                  <strong class="e-v" id="crackTimeGpu">--</strong>
+                </div>
+                <div class="e-stat">
+                  <span class="e-k">BOTNET CLUSTER (10^13/s)</span>
+                  <strong class="e-v" id="crackTimeCluster">--</strong>
+                </div>
+                <div class="e-stat">
+                  <span class="e-k">PATTERN FLAGS</span>
+                  <strong class="e-v" id="patternFlags">None</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: IOC EXTRACTOR & DEFANGER -->
+          <div class="wb-pane" id="pane-ioc" role="tabpanel">
+            <div class="ioc-toolbar">
+              <div class="subpanel-title">PASTE RAW LOGS, PHISHING HEADERS, OR SUSPICIOUS URLS</div>
+              <div class="ioc-btns">
+                <button class="mini-action-btn" id="loadSampleLogBtn">LOAD SAMPLE LOG</button>
+                <button class="btn-primary" id="parseIocBtn">EXTRACT &amp; DEFANG IOCs</button>
+              </div>
+            </div>
+            <textarea id="iocInput" rows="4" placeholder="Paste firewall logs, suspicious domains, IPs, URLs, or SHA-256 hashes..."></textarea>
+            <div class="ioc-results-grid">
+              <div class="ioc-box">
+                <div class="subpanel-title">DEFANGED SAFE OUTPUT</div>
+                <pre id="iocDefangedOut">Click EXTRACT &amp; DEFANG IOCs to sanitize indicators...</pre>
+              </div>
+              <div class="ioc-box">
+                <div class="subpanel-title">EXTRACTED INDICATORS (<span id="iocCount">0</span>)</div>
+                <div id="iocListOut" class="ioc-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. INTERACTIVE CYBER TERMINAL -->
+    <section id="terminal-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">04 // INTERACTIVE SHELL</span>
+          <h2 class="section-title">TONMOY//SH Tactical Console</h2>
+          <p class="section-desc">
+            Command-driven interface to query telemetry, trigger scans, switch HUD modes, or run matrix rain. Try typing <code>help</code>, <code>recon</code>, <code>scan auth.zero-trust.io</code>, or <code>matrix</code>.
+          </p>
+        </div>
+
+        <div class="hud-panel terminal-window">
+          <div class="terminal-bar">
+            <div class="term-dots">
+              <span class="dot r"></span>
+              <span class="dot y"></span>
+              <span class="dot g"></span>
+            </div>
+            <div class="term-title">tonmoy@aegis-trace:~ (sandboxed-zsh)</div>
+            <div class="term-quick">
+              <button class="mini-action-btn term-cmd-chip" data-cmd="help">help</button>
+              <button class="mini-action-btn term-cmd-chip" data-cmd="recon">recon</button>
+              <button class="mini-action-btn term-cmd-chip" data-cmd="whoami">whoami</button>
+              <button class="mini-action-btn term-cmd-chip" data-cmd="matrix">matrix</button>
+            </div>
+          </div>
+
+          <div class="terminal-body" id="terminalOutput" tabindex="0">
+            <div class="term-line accent">AEGIS-TRACE TACTICAL SHELL v4.2 // AUTHOR: TONMOY (tonmoy10@protonmail.com)</div>
+            <div class="term-line dim">Type 'help' for available commands. Use ArrowUp/ArrowDown for history, Tab to autocomplete.</div>
+          </div>
+
+          <form id="terminalForm" class="terminal-input-row" autocomplete="off">
+            <label for="terminalInput" class="term-prompt" id="termPromptLabel">tonmoy@aegis:~$</label>
+            <input id="terminalInput" type="text" spellcheck="false" placeholder="Enter command (e.g. help, recon, scan target, mode red)..." />
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. AUTHOR PROFILE: TONMOY -->
+    <section id="author" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">05 // SECURITY ARCHITECT</span>
+          <h2 class="section-title">About Tonmoy</h2>
+        </div>
+
+        <div class="author-grid">
+          <div class="hud-panel author-card">
+            <div class="author-badge-row">
+              <div class="avatar-hex" aria-hidden="true">
+                <span>T//</span>
+              </div>
+              <div>
+                <h3 class="author-name">Tonmoy</h3>
+                <div class="author-role">Cybersecurity Expert &amp; Threat Telemetry Engineer</div>
+                <div class="author-clearance">STATUS: ACTIVE RESEARCH // OPEN-SOURCE MAINTAINER</div>
+              </div>
+            </div>
+            <p class="author-bio">
+              Tonmoy is a professional cybersecurity practitioner specializing in adversary emulation,
+              attack-surface telemetry, zero-trust architecture, and browser/network fingerprinting defense.
+              <strong>AEGIS-TRACE</strong> distills field-tested defensive &amp; reconnaissance workflows into
+              clean, inspectable open-source tooling.
+            </p>
+            <div class="pgp-strip">
+              <span class="pgp-k">PGP_KEY_ID:</span>
+              <code id="pgpFp">4A9F 8C21 E07B 3D14 99A2  7C10 F5E8 11B4 880D T0NM</code>
+              <button class="copy-mini-btn" data-copy-target="pgpFp">COPY</button>
+            </div>
+          </div>
+
+          <div class="hud-panel capabilities-card">
+            <div class="panel-header">
+              <span class="panel-title">CORE SECURITY DOMAINS</span>
+              <span class="mono-dim">VERIFIED STACK</span>
+            </div>
+            <div class="domain-list">
+              <div class="domain-item">
+                <div class="domain-head"><span>Threat Telemetry &amp; Detection Engineering</span><span>98%</span></div>
+                <div class="domain-bar"><div style="width:98%"></div></div>
+              </div>
+              <div class="domain-item">
+                <div class="domain-head"><span>Red Team Recon &amp; Attack Surface Mapping</span><span>95%</span></div>
+                <div class="domain-bar"><div style="width:95%"></div></div>
+              </div>
+              <div class="domain-item">
+                <div class="domain-head"><span>Applied Cryptography &amp; Auth Auditing</span><span>93%</span></div>
+                <div class="domain-bar"><div style="width:93%"></div></div>
+              </div>
+              <div class="domain-item">
+                <div class="domain-head"><span>Zero-Trust Cloud &amp; Network Hardening</span><span>96%</span></div>
+                <div class="domain-bar"><div style="width:96%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. ENCRYPTED CONTACT DISPATCH -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">06 // SECURE COMMS</span>
+          <h2 class="section-title">Establish Encrypted Contact</h2>
+          <p class="section-desc">
+            For vulnerability disclosures, security audits, open-source collaboration, or research inquiries.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="hud-panel contact-direct">
+            <div class="panel-header">
+              <span class="panel-title"><span class="status-led pulse"></span> DIRECT CHANNELS</span>
+              <span class="mono-dim">PROTON_ENCRYPTED</span>
+            </div>
+            <div class="email-hero-box">
+              <div class="email-label">PRIMARY SECURITY CONTACT</div>
+              <a href="mailto:tonmoy10@protonmail.com" class="email-link" id="tonmoyEmail">tonmoy10@protonmail.com</a>
+              <div class="email-actions">
+                <button class="btn-primary" data-copy-text="tonmoy10@protonmail.com">COPY EMAIL ADDRESS</button>
+                <a href="mailto:tonmoy10@protonmail.com?subject=AEGIS-TRACE%20Security%20Inquiry" class="btn-secondary">OPEN MAIL CLIENT</a>
+              </div>
+            </div>
+
+            <div class="comms-notes">
+              <div class="note-row"><span>CHANNEL</span><strong>End-to-End Encrypted (ProtonMail)</strong></div>
+              <div class="note-row"><span>AUTHOR</span><strong>Tonmoy — Cyber Security Expert</strong></div>
+              <div class="note-row"><span>RESPONSE SLA</span><strong>&lt; 24 Hours for Critical Advisories</strong></div>
+            </div>
+          </div>
+
+          <div class="hud-panel contact-composer">
+            <div class="panel-header">
+              <span class="panel-title">TRANSMISSION PACKET COMPOSER</span>
+              <span class="mono-dim">MAILTO PAYLOAD</span>
+            </div>
+            <form id="contactForm" class="comms-form">
+              <div class="form-row">
+                <label for="senderName">CALLSIGN / NAME</label>
+                <input id="senderName" type="text" required placeholder="e.g. Alex // SecOps" />
+              </div>
+              <div class="form-row">
+                <label for="inquiryType">CLASSIFICATION</label>
+                <select id="inquiryType">
+                  <option value="Security Collaboration">Security Collaboration</option>
+                  <option value="Vulnerability Disclosure">Vulnerability Disclosure</option>
+                  <option value="GitHub Project Inquiry">GitHub Project Inquiry</option>
+                  <option value="Consulting / Audit">Consulting / Audit</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="senderMessage">DISPATCH BRIEF</label>
+                <textarea id="senderMessage" rows="3" required placeholder="Describe your inquiry, target scope, or PGP payload..."></textarea>
+              </div>
+              <button type="submit" class="btn-primary full-width">PREPARE &amp; DISPATCH TO tonmoy10@protonmail.com</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AEGIS//TRACE</strong> — Engineered by <strong>Tonmoy</strong> (Cyber Security Expert)
+      </div>
+      <div>
+        Contact: <a href="mailto:tonmoy10@protonmail.com">tonmoy10@protonmail.com</a>
+      </div>
+      <div class="mono-dim">CLIENT-SIDE SANDBOX // ZERO DATA EXFILTRATION</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
